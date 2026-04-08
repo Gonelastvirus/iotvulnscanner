@@ -46,6 +46,11 @@ def index():
     return render_template("index.html", default_network=default_network, local_ip=local_ip)
 
 
+@app.route("/docs")
+def docs():
+    return render_template("docs.html")
+
+
 @app.route("/scan", methods=["POST"])
 def start_scan():
     global scan_status

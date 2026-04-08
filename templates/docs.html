@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IoT Scanner — Technical Report</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        body { background: #0d0d17; color: #e0e0e0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        .toc-link { color: #64b5f6; text-decoration: none; font-size: 0.9rem; }
+        .toc-link:hover { color: #90caf9; }
+        .section-card { background: #111120; border: 1px solid #1e2d3d; border-radius: 12px; padding: 2rem; margin-bottom: 2rem; }
+        .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .section-subtitle { font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem; letter-spacing: 0.05em; text-transform: uppercase; }
+        .highlight-box { background: #0d1a2a; border-left: 4px solid #1565c0; border-radius: 6px; padding: 1rem 1.2rem; margin: 1rem 0; }
+        .highlight-box.green { border-left-color: #1b5e20; }
+        .highlight-box.orange { border-left-color: #e65100; }
+        .highlight-box.red { border-left-color: #b71c1c; }
+        .highlight-box.purple { border-left-color: #4a148c; }
+        .highlight-box.teal { border-left-color: #006064; }
+        code, .mono { font-family: 'Cascadia Code', 'Fira Mono', monospace; font-size: 0.85rem; background: #0d1520; border: 1px solid #1e3a52; border-radius: 4px; padding: 1px 6px; color: #64b5f6; }
+        .code-block { background: #080f18; border: 1px solid #1e3a52; border-radius: 8px; padding: 1.2rem 1.4rem; font-family: 'Cascadia Code', 'Fira Mono', monospace; font-size: 0.83rem; line-height: 1.7; overflow-x: auto; }
+        .code-block .kw  { color: #c792ea; }
+        .code-block .fn  { color: #82aaff; }
+        .code-block .st  { color: #c3e88d; }
+        .code-block .cm  { color: #546e7a; font-style: italic; }
+        .code-block .nm  { color: #f78c6c; }
+        .code-block .op  { color: #89ddff; }
+        .lib-badge { display: inline-flex; align-items: center; gap: 8px; background: #0d1a2a; border: 1px solid #1e3a52; border-radius: 8px; padding: 0.75rem 1rem; margin: 0.3rem; }
+        .lib-icon { font-size: 1.4rem; }
+        .flow-step { display: flex; align-items: flex-start; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid #111827; }
+        .flow-step:last-child { border-bottom: none; }
+        .step-num { min-width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; flex-shrink: 0; }
+        .api-row { display: flex; align-items: flex-start; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid #111827; }
+        .api-row:last-child { border-bottom: none; }
+        .method-badge { font-size: 0.72rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; min-width: 48px; text-align: center; flex-shrink: 0; margin-top: 2px; }
+        .get  { background: #0d2b1a; color: #69f0ae; border: 1px solid #1b5e20; }
+        .post { background: #1a1a0d; color: #fff176; border: 1px solid #f57f17; }
+        .severity-CRITICAL { background: #7c0d0d; color: #ff8080; border: 1px solid #c62828; padding: 1px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .severity-HIGH     { background: #5c2900; color: #ffb347; border: 1px solid #e65100; padding: 1px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .severity-MEDIUM   { background: #4a3b00; color: #ffe082; border: 1px solid #f9a825; padding: 1px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .severity-LOW      { background: #0d2b1a; color: #69f0ae; border: 1px solid #1b5e20; padding: 1px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+        .arch-layer { border: 1px solid #1e2d3d; border-radius: 8px; padding: 0.8rem 1.2rem; margin-bottom: 0.5rem; }
+        .toc-card { background: #111120; border: 1px solid #1e2d3d; border-radius: 10px; padding: 1.5rem; position: sticky; top: 1rem; }
+        h1 .badge-pill { font-size: 0.7rem; vertical-align: middle; }
+        .flag-badge { font-family: monospace; font-size: 0.8rem; background: #0a1929; border: 1px solid #1565c0; color: #90caf9; border-radius: 4px; padding: 2px 8px; display: inline-block; margin: 2px; }
+        hr.section-divider { border-color: #1e2d3d; margin: 0.5rem 0 1.5rem 0; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark" style="background:#080f18; border-bottom: 1px solid #1e2d3d;">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <i class="bi bi-shield-shaded text-success"></i>
+            <span class="fw-bold">IoT Vulnerability Scanner</span>
+        </a>
+        <div class="d-flex gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Technical Report</span>
+            <a href="/" class="btn btn-sm btn-outline-secondary">← Back to App</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success border border-success-subtle mb-3 px-3 py-2">
+            <i class="bi bi-file-earmark-text me-1"></i> Full Technical Documentation
+        </span>
+        <h1 class="display-5 fw-bold mb-2">IoT Device Vulnerability Scanner</h1>
+        <p class="text-secondary fs-5">How it works — end to end</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap mt-3">
+            <span class="badge bg-dark border border-secondary text-secondary px-3 py-2"><i class="bi bi-code-square me-1"></i>Python 3.11</span>
+            <span class="badge bg-dark border border-secondary text-secondary px-3 py-2"><i class="bi bi-server me-1"></i>Flask</span>
+            <span class="badge bg-dark border border-secondary text-secondary px-3 py-2"><i class="bi bi-search me-1"></i>nmap</span>
+            <span class="badge bg-dark border border-secondary text-secondary px-3 py-2"><i class="bi bi-shield-exclamation me-1"></i>NVD CVE API</span>
+            <span class="badge bg-dark border border-secondary text-secondary px-3 py-2"><i class="bi bi-bootstrap me-1"></i>Bootstrap 5</span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="toc-card">
+                <div class="fw-bold text-secondary small mb-3 text-uppercase" style="letter-spacing:.06em"><i class="bi bi-list-ul me-2"></i>Contents</div>
+                <div class="d-flex flex-column gap-1">
+                    <a href="#overview"       class="toc-link"><i class="bi bi-grid me-2 text-info"></i>System Overview</a>
+                    <a href="#architecture"   class="toc-link"><i class="bi bi-diagram-3 me-2 text-warning"></i>Architecture</a>
+                    <a href="#network-scan"   class="toc-link"><i class="bi bi-wifi me-2 text-success"></i>Network Scanning</a>
+                    <a href="#port-scan"      class="toc-link"><i class="bi bi-hdd-network me-2 text-info"></i>Port Scanning</a>
+                    <a href="#fingerprint"    class="toc-link"><i class="bi bi-fingerprint me-2 text-warning"></i>Device Fingerprinting</a>
+                    <a href="#cve"            class="toc-link"><i class="bi bi-bug me-2 text-danger"></i>CVE Lookup</a>
+                    <a href="#recommendations" class="toc-link"><i class="bi bi-lightbulb me-2 text-warning"></i>Recommendations</a>
+                    <a href="#report"         class="toc-link"><i class="bi bi-file-earmark-text me-2 text-success"></i>Report Generation</a>
+                    <a href="#api"            class="toc-link"><i class="bi bi-braces me-2 text-info"></i>API Endpoints</a>
+                    <a href="#frontend"       class="toc-link"><i class="bi bi-browser me-2 text-warning"></i>Frontend</a>
+                    <a href="#libraries"      class="toc-link"><i class="bi bi-boxes me-2 text-success"></i>Python Libraries</a>
+                    <a href="#flow"           class="toc-link"><i class="bi bi-arrow-right-circle me-2 text-info"></i>Full Scan Flow</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+
+            <!-- OVERVIEW -->
+            <div id="overview" class="section-card">
+                <div class="section-title"><i class="bi bi-grid text-info me-2"></i>System Overview</div>
+                <div class="section-subtitle">What this tool does</div>
+                <p>The IoT Device Vulnerability Scanner is a <strong>local network security auditing tool</strong> built entirely in Python. It discovers every device connected to your network, identifies what those devices are, checks them against the global CVE database for known vulnerabilities, and produces an actionable security report — all through a clean web interface.</p>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <div class="highlight-box green">
+                            <div class="fw-bold mb-1"><i class="bi bi-bullseye me-2 text-success"></i>Primary Goal</div>
+                            <div class="small text-secondary">Help home users, IT admins, and security learners understand what IoT devices are on their network and whether those devices have known security weaknesses.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="fw-bold mb-1"><i class="bi bi-people me-2 text-info"></i>Target Users</div>
+                            <div class="small text-secondary">Home users, small businesses, cybersecurity learners, penetration testers, IT administrators — anyone who needs fast IoT network visibility.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box orange mt-3">
+                    <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Authorized Use Only</div>
+                    <div class="small text-secondary">Only scan networks you own or have explicit written permission to test. Unauthorized scanning may be illegal in your jurisdiction.</div>
+                </div>
+            </div>
+
+            <!-- ARCHITECTURE -->
+            <div id="architecture" class="section-card">
+                <div class="section-title"><i class="bi bi-diagram-3 text-warning me-2"></i>Architecture</div>
+                <div class="section-subtitle">Two-file Python backend + static frontend</div>
+                <p>The application is intentionally simple — no database, no authentication, no heavy framework. Two Python files handle all backend logic:</p>
+
+                <div class="arch-layer" style="border-color:#1565c0">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-browser fs-4 text-info"></i>
+                        <div>
+                            <div class="fw-bold">Frontend Layer</div>
+                            <div class="small text-secondary"><code>templates/index.html</code> + <code>static/css/style.css</code> + <code>static/js/main.js</code> — Bootstrap 5 dark UI, polls the backend for progress</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center text-secondary my-1" style="font-size:1.2rem">↕ HTTP (JSON)</div>
+                <div class="arch-layer" style="border-color:#1b5e20">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-server fs-4 text-success"></i>
+                        <div>
+                            <div class="fw-bold"><code>main.py</code> — Flask Web Server</div>
+                            <div class="small text-secondary">HTTP routes, background thread management, in-memory scan state, report rendering. Runs on port 5000.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center text-secondary my-1" style="font-size:1.2rem">↕ function calls</div>
+                <div class="arch-layer" style="border-color:#4a148c">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-gear fs-4 text-warning"></i>
+                        <div>
+                            <div class="fw-bold"><code>scanner.py</code> — Scan Engine</div>
+                            <div class="small text-secondary">All scanning logic: network discovery, port scanning, MAC/OUI vendor lookup, NVD CVE queries, recommendations engine.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center text-secondary my-1" style="font-size:1.2rem">↕ subprocess / HTTP</div>
+                <div class="arch-layer" style="border-color:#006064">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-globe2 fs-4 text-info"></i>
+                        <div>
+                            <div class="fw-bold">External Systems</div>
+                            <div class="small text-secondary"><strong>nmap</strong> (system binary, network packets) + <strong>NVD REST API</strong> (CVE database, HTTPS)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NETWORK SCAN -->
+            <div id="network-scan" class="section-card">
+                <div class="section-title"><i class="bi bi-wifi text-success me-2"></i>Step 1 — Network Scanning</div>
+                <div class="section-subtitle">scanner.py → scan_network() and get_local_network()</div>
+
+                <p>The first task is to find every live device on the network. This happens in two functions:</p>
+
+                <div class="highlight-box green mb-3">
+                    <div class="fw-bold mb-1"><code>get_local_network()</code> — Auto-detect your subnet</div>
+                    <div class="small text-secondary mt-1">Opens a dummy UDP socket to <code>8.8.8.8:80</code> (no data is sent). This forces the OS to select the correct network interface, revealing the machine's local IP. The IP is then converted to a CIDR range — e.g. <code>192.168.1.45</code> becomes <code>192.168.1.0/24</code>. This range covers all 254 possible host addresses on that subnet.</div>
+                </div>
+
+                <div class="highlight-box mb-3">
+                    <div class="fw-bold mb-1"><code>scan_network(network_range)</code> — Ping sweep via nmap</div>
+                    <div class="small text-secondary mt-1">Runs nmap in <strong>ping-scan mode</strong> (no port scanning). nmap sends ICMP echo requests, ARP requests (on local subnet), and TCP SYN/ACK probes to determine which hosts respond.</div>
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">nmap flags used:</div>
+                <div class="mb-3">
+                    <span class="flag-badge">-sn</span> Ping scan only — skip port scanning, just discover live hosts<br class="mt-1"/>
+                    <span class="flag-badge mt-1">-T4</span> Aggressive timing — faster scan, suitable for local LAN<br class="mt-1"/>
+                    <span class="flag-badge mt-1">--host-timeout 10s</span> Give up on any single host after 10 seconds
+                </div>
+
+                <div class="code-block">
+<span class="kw">nm</span> = nmap.PortScanner()
+nm.scan(hosts=network_range, arguments=<span class="st">"-sn -T4 --host-timeout 10s"</span>)
+
+<span class="cm"># For each live host, extract IP, MAC, vendor, hostname</span>
+<span class="kw">for</span> host <span class="op">in</span> nm.all_hosts():
+    mac = info[<span class="st">"addresses"</span>].get(<span class="st">"mac"</span>, <span class="st">""</span>)
+    vendor = info[<span class="st">"vendor"</span>].get(mac, <span class="st">"Unknown"</span>)
+                </div>
+
+                <div class="highlight-box teal mt-3">
+                    <div class="small"><i class="bi bi-info-circle me-1 text-info"></i><strong>What nmap returns:</strong> IP address, MAC address, vendor name (from built-in OUI database), hostname (via reverse DNS), and host state (up/down). This data forms the base record for every device.</div>
+                </div>
+            </div>
+
+            <!-- PORT SCAN -->
+            <div id="port-scan" class="section-card">
+                <div class="section-title"><i class="bi bi-hdd-network text-info me-2"></i>Step 2 — Port Scanning</div>
+                <div class="section-subtitle">scanner.py → scan_ports()</div>
+
+                <p>After discovering live hosts, each device is individually probed for open ports and running services. This step is optional (user can toggle it off for speed).</p>
+
+                <div class="highlight-box mb-3">
+                    <div class="fw-bold mb-1"><code>scan_ports(ip)</code> — Service version detection</div>
+                    <div class="small text-secondary mt-1">Probes the top 100 most common ports. For each open port, nmap performs <strong>version detection</strong> — it sends service-specific probes and fingerprints the responses to determine the software name and version (e.g. <em>OpenSSH 8.2</em>, <em>nginx 1.18</em>).</div>
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">nmap flags used:</div>
+                <div class="mb-3">
+                    <span class="flag-badge">-sV</span> Service/version detection — identify what is running on each port<br class="mt-1"/>
+                    <span class="flag-badge mt-1">-T4</span> Aggressive timing for local network speed<br class="mt-1"/>
+                    <span class="flag-badge mt-1">--top-ports 100</span> Only probe the 100 most statistically common ports<br class="mt-1"/>
+                    <span class="flag-badge mt-1">--host-timeout 15s</span> Abort if a host takes more than 15s to respond
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">Ports watched for security risk:</div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="highlight-box red text-center py-2">
+                            <div class="fw-bold">Port 23 — Telnet</div>
+                            <div class="small text-secondary">Plaintext, no encryption — critical risk</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="highlight-box orange text-center py-2">
+                            <div class="fw-bold">Port 21 — FTP</div>
+                            <div class="small text-secondary">Plaintext file transfer — high risk</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="highlight-box text-center py-2">
+                            <div class="fw-bold">Port 80 only</div>
+                            <div class="small text-secondary">HTTP without HTTPS — data exposed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEVICE FINGERPRINTING -->
+            <div id="fingerprint" class="section-card">
+                <div class="section-title"><i class="bi bi-fingerprint text-warning me-2"></i>Step 3 — Device Fingerprinting</div>
+                <div class="section-subtitle">MAC address OUI lookup via nmap's built-in database</div>
+
+                <p>Every network interface card has a globally unique MAC address. The first 3 bytes (the <strong>OUI — Organizationally Unique Identifier</strong>) are registered to the hardware manufacturer by IEEE.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="fw-bold mb-1">How it works</div>
+                            <div class="small text-secondary">nmap ships with a built-in OUI lookup table (<code>nmap-mac-prefixes</code>). When it sees a MAC address like <code>B8:27:EB:xx:xx:xx</code>, it automatically resolves it to <em>Raspberry Pi Foundation</em> — no external API call needed.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box orange">
+                            <div class="fw-bold mb-1">Limitation</div>
+                            <div class="small text-secondary">MAC-based vendor lookup only works when the scanner is on the same Layer 2 subnet as the device. Across routers, only the router's MAC is visible, not the device behind it.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box teal mt-3">
+                    <div class="small">
+                        <strong>Example:</strong> A device with MAC <code>DC:A6:32:xx:xx:xx</code> → nmap resolves → <em>Raspberry Pi Trading Ltd</em> → used as the keyword for NVD CVE search.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CVE LOOKUP -->
+            <div id="cve" class="section-card">
+                <div class="section-title"><i class="bi bi-bug text-danger me-2"></i>Step 4 — CVE Vulnerability Lookup</div>
+                <div class="section-subtitle">scanner.py → lookup_vendor_cves() → NVD REST API v2.0</div>
+
+                <p>For each identified vendor, the scanner queries NIST's <strong>National Vulnerability Database (NVD)</strong> — the world's most comprehensive CVE repository, updated in real time by NIST.</p>
+
+                <div class="highlight-box red mb-3">
+                    <div class="fw-bold mb-1"><i class="bi bi-link me-1 text-danger"></i>API Endpoint</div>
+                    <div class="mono small">https://services.nvd.nist.gov/rest/json/cves/2.0</div>
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">Query parameters sent:</div>
+                <div class="code-block mb-3">
+params = {
+    <span class="st">"keywordSearch"</span>: clean_vendor,   <span class="cm"># e.g. "Hikvision", "Dahua", "Netgear"</span>
+    <span class="st">"resultsPerPage"</span>: <span class="nm">5</span>,            <span class="cm"># max 5 CVEs per device</span>
+    <span class="st">"startIndex"</span>: <span class="nm">0</span>               <span class="cm"># start from most recent</span>
+}
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">What is extracted from each CVE:</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="small"><strong class="text-info">CVE ID</strong> — e.g. <code>CVE-2023-12345</code><br/>Unique identifier from the CVE Program</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="small"><strong class="text-info">Description</strong> — English plain-text summary of the vulnerability, truncated to 300 chars</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="small"><strong class="text-info">Severity</strong> — Extracted from CVSS v3.1 (preferred) or CVSS v2 metrics:
+                            <span class="severity-CRITICAL">CRITICAL</span>
+                            <span class="severity-HIGH">HIGH</span>
+                            <span class="severity-MEDIUM">MEDIUM</span>
+                            <span class="severity-LOW">LOW</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="small"><strong class="text-info">CVSS Score</strong> — Numeric 0–10 base score. 9.0+ = Critical, 7.0–8.9 = High, 4.0–6.9 = Medium, 0–3.9 = Low</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fw-bold small text-secondary mb-2">CVSS score extraction logic:</div>
+                <div class="code-block mb-3">
+<span class="kw">if</span> <span class="st">"cvssMetricV31"</span> <span class="op">in</span> metrics:          <span class="cm"># Prefer CVSS v3.1 (newer)</span>
+    severity = cvss[<span class="st">"cvssData"</span>][<span class="st">"baseSeverity"</span>]
+    score    = cvss[<span class="st">"cvssData"</span>][<span class="st">"baseScore"</span>]
+<span class="kw">elif</span> <span class="st">"cvssMetricV2"</span> <span class="op">in</span> metrics:         <span class="cm"># Fall back to CVSS v2</span>
+    severity = cvss[<span class="st">"baseSeverity"</span>]
+    score    = cvss[<span class="st">"cvssData"</span>][<span class="st">"baseScore"</span>]
+                </div>
+
+                <div class="highlight-box orange">
+                    <div class="small"><i class="bi bi-clock me-1 text-warning"></i><strong>Rate limiting:</strong> A <code>0.6 second</code> sleep is added between each NVD API call to respect the public rate limit of 5 requests per 30 seconds (unauthenticated). The NVD API is free and requires no API key for basic usage.</div>
+                </div>
+            </div>
+
+            <!-- RECOMMENDATIONS -->
+            <div id="recommendations" class="section-card">
+                <div class="section-title"><i class="bi bi-lightbulb text-warning me-2"></i>Step 5 — Security Recommendations</div>
+                <div class="section-subtitle">scanner.py → get_recommendations()</div>
+
+                <p>After scanning ports and fetching CVEs, a rule-based engine generates <strong>specific, actionable recommendations</strong> for each device. It checks multiple conditions:</p>
+
+                <div class="flow-step">
+                    <div class="step-num bg-danger text-white">1</div>
+                    <div>
+                        <div class="fw-bold">Telnet open (port 23)</div>
+                        <div class="small text-secondary">Triggers: "Disable Telnet — it transmits data in plaintext. Use SSH instead." Telnet is unencrypted and a common attack vector on IoT devices.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-warning text-dark">2</div>
+                    <div>
+                        <div class="fw-bold">FTP open (port 21)</div>
+                        <div class="small text-secondary">Triggers: "Disable FTP — use SFTP for secure file transfers." FTP credentials and data travel in plaintext.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-info text-dark">3</div>
+                    <div>
+                        <div class="fw-bold">HTTP only (port 80, no 443)</div>
+                        <div class="small text-secondary">Triggers: "Enable HTTPS — device web interface is only accessible over HTTP." Unencrypted admin interfaces expose credentials.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-danger text-white">4</div>
+                    <div>
+                        <div class="fw-bold">HIGH / CRITICAL CVEs found</div>
+                        <div class="small text-secondary">Triggers: "Found N HIGH/CRITICAL CVE(s) — update the device firmware immediately." Plus generic firmware update and credential change reminders.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-secondary text-white">5</div>
+                    <div>
+                        <div class="fw-bold">Unknown vendor</div>
+                        <div class="small text-secondary">Triggers: "Device vendor could not be identified — check the device manually." Also warns if no MAC was detected (cross-subnet issue).</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORT GENERATION -->
+            <div id="report" class="section-card">
+                <div class="section-title"><i class="bi bi-file-earmark-text text-success me-2"></i>Step 6 — Report Generation</div>
+                <div class="section-subtitle">main.py → /report endpoint → Markdown file download</div>
+
+                <p>The <code>/report</code> route assembles all scan results into a <strong>structured Markdown document</strong> and streams it as a file download. No third-party library is needed — it's built with pure Python string construction.</p>
+
+                <div class="highlight-box green mb-3">
+                    <div class="fw-bold mb-2">Report sections (in order):</div>
+                    <div class="small text-secondary">
+                        <div class="mb-1"><i class="bi bi-1-circle text-success me-2"></i><strong>Header</strong> — Scan timestamp, network range, local IP</div>
+                        <div class="mb-1"><i class="bi bi-2-circle text-success me-2"></i><strong>Executive Summary</strong> — Total devices, vulnerable count, HIGH/CRITICAL CVE count, clean count</div>
+                        <div class="mb-1"><i class="bi bi-3-circle text-success me-2"></i><strong>Device Entries</strong> — One section per device: IP, hostname, MAC, vendor, open ports, CVEs, recommendations</div>
+                    </div>
+                </div>
+
+                <div class="code-block mb-3">
+<span class="cm"># Flask streams the response as a downloadable .md file</span>
+<span class="kw">return</span> Response(
+    report_text,
+    mimetype=<span class="st">"text/markdown"</span>,
+    headers={<span class="st">"Content-Disposition"</span>: <span class="st">f"attachment; filename=iot-scan-{timestamp}.md"</span>}
+)
+                </div>
+
+                <div class="highlight-box teal">
+                    <div class="small"><i class="bi bi-info-circle me-1 text-info"></i>The filename includes the scan timestamp (e.g. <code>iot-scan-20260408-143200.md</code>), making it easy to keep multiple scan reports organized.</div>
+                </div>
+            </div>
+
+            <!-- API ENDPOINTS -->
+            <div id="api" class="section-card">
+                <div class="section-title"><i class="bi bi-braces text-info me-2"></i>API Endpoints</div>
+                <div class="section-subtitle">main.py — all Flask routes</div>
+
+                <div class="api-row">
+                    <span class="method-badge get">GET</span>
+                    <div>
+                        <code>/</code>
+                        <div class="small text-secondary mt-1">Renders the main dashboard. Auto-detects and injects the local network range and IP into the template via Jinja2.</div>
+                    </div>
+                </div>
+                <div class="api-row">
+                    <span class="method-badge post">POST</span>
+                    <div>
+                        <code>/scan</code>
+                        <div class="small text-secondary mt-1">Starts a background scan thread. Accepts JSON: <code>&#123; "network_range": "192.168.1.0/24", "scan_ports": true &#125;</code>. Returns 409 if a scan is already running. The scan runs in a daemon thread so Flask stays responsive.</div>
+                    </div>
+                </div>
+                <div class="api-row">
+                    <span class="method-badge get">GET</span>
+                    <div>
+                        <code>/status</code>
+                        <div class="small text-secondary mt-1">Returns the current scan state: <code>running</code> (bool), <code>progress</code> (0–100), <code>message</code> (text), <code>has_result</code> (bool), <code>error</code>. The frontend polls this every 1.5 seconds.</div>
+                    </div>
+                </div>
+                <div class="api-row">
+                    <span class="method-badge get">GET</span>
+                    <div>
+                        <code>/results</code>
+                        <div class="small text-secondary mt-1">Returns the full scan result as JSON: network info, device list with ports/CVEs/recommendations, and summary stats. Returns 404 if no scan has completed yet.</div>
+                    </div>
+                </div>
+                <div class="api-row">
+                    <span class="method-badge get">GET</span>
+                    <div>
+                        <code>/report</code>
+                        <div class="small text-secondary mt-1">Downloads a <code>.md</code> Markdown file of the complete scan report. Returns 404 if no scan results are available.</div>
+                    </div>
+                </div>
+                <div class="api-row">
+                    <span class="method-badge get">GET</span>
+                    <div>
+                        <code>/docs</code>
+                        <div class="small text-secondary mt-1">This page — the full technical documentation report.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FRONTEND -->
+            <div id="frontend" class="section-card">
+                <div class="section-title"><i class="bi bi-browser text-warning me-2"></i>Frontend</div>
+                <div class="section-subtitle">templates/index.html + static/js/main.js + static/css/style.css</div>
+
+                <p>The frontend is <strong>vanilla HTML + Bootstrap 5 + plain JavaScript</strong> — no React, no Vue, no build step required. It communicates with the Flask backend entirely through the JSON API.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="fw-bold mb-2"><i class="bi bi-bootstrap text-primary me-1"></i>Bootstrap 5 (CDN)</div>
+                            <div class="small text-secondary">Loaded from jsDelivr CDN. Provides the grid system, card components, badges, progress bars, alerts, navbar, and collapse panels. No local installation.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <div class="fw-bold mb-2"><i class="bi bi-icons text-info me-1"></i>Bootstrap Icons (CDN)</div>
+                            <div class="small text-secondary">Icon font library. Used throughout for visual clarity — shield icons, bug icons, network icons, severity indicators.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box mt-3">
+                    <div class="fw-bold mb-2"><i class="bi bi-arrow-repeat text-success me-1"></i>Polling mechanism (main.js)</div>
+                    <div class="small text-secondary">
+                        When the user clicks "Start Scan", the JS sends a <code>POST /scan</code>, then starts polling <code>GET /status</code> every <strong>1500ms</strong> using <code>setInterval</code>. The progress bar and message update on each poll. When <code>has_result</code> is true, it fetches <code>GET /results</code> and renders all device cards dynamically via DOM construction — no page reload.
+                    </div>
+                </div>
+
+                <div class="highlight-box teal mt-3">
+                    <div class="fw-bold mb-2"><i class="bi bi-shield-lock text-info me-1"></i>XSS prevention</div>
+                    <div class="small text-secondary">All device data rendered into the DOM passes through <code>escHtml()</code> — a custom function that escapes <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, and <code>"</code> characters. This prevents injected vendor names or CVE descriptions from executing as HTML.</div>
+                </div>
+            </div>
+
+            <!-- PYTHON LIBRARIES -->
+            <div id="libraries" class="section-card">
+                <div class="section-title"><i class="bi bi-boxes text-success me-2"></i>Python Libraries Used</div>
+                <div class="section-subtitle">All declared in pyproject.toml</div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-server lib-icon text-success"></i>
+                            <div>
+                                <div class="fw-bold">flask <span class="text-secondary fw-normal">≥ 3.1.3</span></div>
+                                <div class="small text-secondary">Web framework — HTTP routing, Jinja2 templates, response building, development server. <code>render_template</code>, <code>jsonify</code>, <code>Response</code>.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-search lib-icon text-warning"></i>
+                            <div>
+                                <div class="fw-bold">python-nmap <span class="text-secondary fw-normal">≥ 0.7.1</span></div>
+                                <div class="small text-secondary">Python wrapper around the nmap binary. Parses XML nmap output into Python dicts. Used for both ping scan and port scan.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-cloud-arrow-down lib-icon text-info"></i>
+                            <div>
+                                <div class="fw-bold">requests <span class="text-secondary fw-normal">≥ 2.33.1</span></div>
+                                <div class="small text-secondary">HTTP client for querying the NVD REST API. Handles HTTPS, query parameters, JSON response parsing, and timeouts.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-table lib-icon text-secondary"></i>
+                            <div>
+                                <div class="fw-bold">tabulate <span class="text-secondary fw-normal">≥ 0.10.0</span></div>
+                                <div class="small text-secondary">Formats tabular data into ASCII tables. Available for CLI output extensions or terminal-based reporting.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-file-lock lib-icon text-warning"></i>
+                            <div>
+                                <div class="fw-bold">python-dotenv <span class="text-secondary fw-normal">≥ 1.2.2</span></div>
+                                <div class="small text-secondary">Loads environment variables from a <code>.env</code> file. Used for <code>SESSION_SECRET</code> and <code>PORT</code> configuration without hardcoding values.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="lib-badge w-100">
+                            <i class="bi bi-cpu lib-icon text-danger"></i>
+                            <div>
+                                <div class="fw-bold">nmap <span class="text-secondary fw-normal">(system binary)</span></div>
+                                <div class="small text-secondary">The actual nmap tool — installed at OS level via Nix. python-nmap is just a wrapper that calls this binary and parses its XML output.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fw-bold small text-secondary mt-4 mb-2">Standard library modules (no install needed):</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="flag-badge"><code>socket</code> — local IP detection</div>
+                    <div class="flag-badge"><code>threading</code> — background scan thread</div>
+                    <div class="flag-badge"><code>re</code> — vendor name cleaning (regex)</div>
+                    <div class="flag-badge"><code>time</code> — NVD API rate limit sleep</div>
+                    <div class="flag-badge"><code>os</code> — environment variable access</div>
+                    <div class="flag-badge"><code>datetime</code> — scan timestamps</div>
+                </div>
+            </div>
+
+            <!-- FULL FLOW -->
+            <div id="flow" class="section-card">
+                <div class="section-title"><i class="bi bi-arrow-right-circle text-info me-2"></i>Full Scan Flow</div>
+                <div class="section-subtitle">From button click to report download</div>
+
+                <div class="flow-step">
+                    <div class="step-num bg-primary text-white">1</div>
+                    <div>
+                        <div class="fw-bold">User clicks "Start Scan"</div>
+                        <div class="small text-secondary">Browser sends <code>POST /scan</code> with <code>&#123;network_range, scan_ports&#125;</code>. Flask spawns a daemon background thread and immediately returns <code>&#123;"status":"started"&#125;</code>.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-info text-dark">2</div>
+                    <div>
+                        <div class="fw-bold">Ping sweep — nmap <code>-sn</code></div>
+                        <div class="small text-secondary">nmap broadcasts ARP/ICMP probes across all 254 addresses in the subnet. Every responding host is collected with its IP, MAC, vendor, and hostname.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-success text-white">3</div>
+                    <div>
+                        <div class="fw-bold">Port scan — nmap <code>-sV --top-ports 100</code></div>
+                        <div class="small text-secondary">Each discovered host is individually probed. Open ports and their services/versions are recorded. Dangerous ports (23, 21, 80-only) are flagged.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-warning text-dark">4</div>
+                    <div>
+                        <div class="fw-bold">CVE lookup — NVD API</div>
+                        <div class="small text-secondary">For each device with a known vendor, an HTTPS request is sent to NVD. Up to 5 matching CVEs are extracted with severity, CVSS score, description, and publish date. 0.6s sleep between calls.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-danger text-white">5</div>
+                    <div>
+                        <div class="fw-bold">Recommendations engine</div>
+                        <div class="small text-secondary">Rule-based checks on open ports and CVE severity generate specific, actionable security advice per device.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-secondary text-white">6</div>
+                    <div>
+                        <div class="fw-bold">Summary calculation</div>
+                        <div class="small text-secondary">Total devices, vulnerable count, HIGH/CRITICAL CVE count, and clean device count are computed and stored in the result object.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num bg-primary text-white">7</div>
+                    <div>
+                        <div class="fw-bold">Frontend renders results</div>
+                        <div class="small text-secondary">The polling loop detects <code>has_result: true</code>, fetches <code>GET /results</code>, and dynamically builds device cards — color-coded by risk level — without reloading the page.</div>
+                    </div>
+                </div>
+                <div class="flow-step" style="border-bottom:none">
+                    <div class="step-num bg-success text-white">8</div>
+                    <div>
+                        <div class="fw-bold">User downloads report</div>
+                        <div class="small text-secondary">Clicking "Report" hits <code>GET /report</code> — Flask assembles and streams a timestamped <code>.md</code> file to the browser.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer class="border-top text-center text-secondary small py-3 mt-3" style="border-color:#1e2d3d !important">
+    IoT Device Vulnerability Scanner — Technical Report — For authorized network use only
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
