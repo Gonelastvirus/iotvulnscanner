@@ -1,0 +1,79 @@
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #0d0d17;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.form-control:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.2);
+    background-color: #1a1a2e;
+    color: #fff;
+}
+
+.form-control::placeholder {
+    color: #555;
+}
+
+.device-card {
+    transition: border-color 0.2s;
+}
+
+.device-card:hover {
+    border-color: #495057 !important;
+}
+
+.severity-badge-CRITICAL { background-color: #7c0d0d; color: #ff8080; border: 1px solid #c62828; }
+.severity-badge-HIGH      { background-color: #5c2900; color: #ffb347; border: 1px solid #e65100; }
+.severity-badge-MEDIUM    { background-color: #4a3b00; color: #ffe082; border: 1px solid #f9a825; }
+.severity-badge-LOW       { background-color: #0d2b1a; color: #69f0ae; border: 1px solid #1b5e20; }
+.severity-badge-UNKNOWN   { background-color: #1a1a2e; color: #90a4ae; border: 1px solid #37474f; }
+
+.cve-item {
+    background: #0d1520;
+    border: 1px solid #1e2d3d;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+}
+
+.port-badge {
+    font-family: monospace;
+    font-size: 0.78rem;
+    background: #0d2030;
+    border: 1px solid #1e3a52;
+    color: #64b5f6;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin: 2px;
+}
+
+.rec-item {
+    font-size: 0.85rem;
+    padding: 4px 0;
+    border-bottom: 1px solid #1a1a2e;
+}
+
+.rec-item:last-child { border-bottom: none; }
+
+.risk-clean   { border-left: 3px solid #198754 !important; }
+.risk-medium  { border-left: 3px solid #ffc107 !important; }
+.risk-high    { border-left: 3px solid #dc3545 !important; }
+
+.score-pill {
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 1px 7px;
+    border-radius: 20px;
+    margin-left: 6px;
+}
+
+.score-critical { background: #7c0d0d; color: #ff8080; }
+.score-high     { background: #5c2900; color: #ffb347; }
+.score-medium   { background: #4a3b00; color: #ffe082; }
+.score-low      { background: #0d2b1a; color: #69f0ae; }
